@@ -69,8 +69,8 @@ public static class S23_S22Parts
         var mover = new GameObject("Mover");
         var whale = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(WhaleFbx));
         whale.name = "Whale";
-        // FBX는 꼬리를 위로 세워 두어서 눕힌 뒤(머리 +X 쪽), 머리가 +Z를 향하게 돌림
-        whale.transform.rotation = Quaternion.Euler(0, -90f, 0) * Quaternion.AngleAxis(-90f, Vector3.right) * Quaternion.Euler(0, 0, -90f);
+        // FBX는 꼬리를 위로 세워 두어서 눕힌 뒤(머리 -X 쪽), 머리가 +Z를 향하게 돌림
+        whale.transform.rotation = Quaternion.Euler(0, 90f, 0) * Quaternion.AngleAxis(-90f, Vector3.right) * Quaternion.Euler(0, 0, -90f);
         var rs = whale.GetComponentsInChildren<Renderer>();
         Bounds b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
         whale.transform.localScale *= 1.0f / Mathf.Max(0.0001f, b.size.y);          // 키 약 1m
@@ -120,5 +120,12 @@ public static class S23_S22Parts
         anim.Duration = duration;
         anim.Easing = SplineAnimate.EasingMode.EaseInOut;
         anim.Alignment = align;
+        anim.ObjectForwardAxis = SplineComponent.AlignAxis.ZAxis;   // 물체의 앞쪽(+Z)이 Spline이 나아가는 쪽
+        anim.ObjectUpAxis = SplineComponent.AlignAxis.YAxis;
+
+        // Play 첫 프레임에 원점(정자 한가운데)에서 튀지 않도록, 미리 Spline 시작점에 놓아 둠
+        go.transform.position = path.EvaluatePosition(0f);
+        if (align != SplineAnimate.AlignmentMode.None)
+            go.transform.rotation = Quaternion.LookRotation((Vector3)path.EvaluateTangent(0f), Vector3.up);
     }
 }
