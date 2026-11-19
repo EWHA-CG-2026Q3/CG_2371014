@@ -18,10 +18,7 @@ public static class S23_S22Parts
         // ── 실습 1: Spline을 따라 물체와 카메라 움직이기 ──────
         // 물체 경로: knot 6개, 높낮이가 있는 닫힌 고리 (파빌리온 둘레)
         var moverPath = MakeLoop("Spline_Mover", c, rad + 2.0f, baseY + 2.2f, 0.8f, 6, 0f);
-        var mover = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        mover.name = "Mover";
-        mover.transform.localScale = Vector3.one * 0.6f;
-        Object.DestroyImmediate(mover.GetComponent<Collider>());
+        var mover = MakeWhaleMover();
         AddAnimate(mover, moverPath, 20f, SplineAnimate.AlignmentMode.SplineElement);
 
         // 카메라 경로: 물체 경로보다 크고 높은 고리. 카메라는 늘 Mover를 바라봄
@@ -61,6 +58,28 @@ public static class S23_S22Parts
         curve.segments = 32;
         curve.t = 0.25f;
 
+    }
+
+    const string WhaleFbx = "Assets/ThirdParty/Models/smeerws_2018-03-03_09-02-26wal.fbx";
+
+    // Mover: 빈 GameObject(Spline Animate가 움직임) 아래에 고래를 자식으로 둠.
+    // 고래의 머리가 Mover의 앞쪽(+Z)을 향하게 돌려 두어서, Align To: Spline Element일 때 나아가는 쪽을 보게 함
+    static GameObject MakeWhaleMover()
+    {
+        var mover = new GameObject("Mover");
+        var whale = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(WhaleFbx));
+        whale.name = "Whale";
+        // FBX는 꼬리를 위로 세워 두어서 눕힌 뒤(머리 +X 쪽), 머리가 +Z를 향하게 돌림
+        whale.transform.rotation = Quaternion.Euler(0, -90f, 0) * Quaternion.AngleAxis(-90f, Vector3.right) * Quaternion.Euler(0, 0, -90f);
+        var rs = whale.GetComponentsInChildren<Renderer>();
+        Bounds b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+        whale.transform.localScale *= 1.0f / Mathf.Max(0.0001f, b.size.y);          // 키 약 1m
+        b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+        whale.transform.position += mover.transform.position - b.center;             // 고래의 중심이 Mover 위치에 오게
+        whale.transform.SetParent(mover.transform, true);
+        var mat = AssetDatabase.LoadAssetAtPath<Material>("Assets/S23/S23_Shader/Mat_S23_ToonOutlineVertexColor.mat");
+        foreach (var r in rs) r.sharedMaterials = new[] { mat };
+        return mover;
     }
 
     static GameObject Marker(string name, Vector3 pos, float size, bool cube = false)
