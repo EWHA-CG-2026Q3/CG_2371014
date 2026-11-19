@@ -4,33 +4,20 @@ using UnityEngine;
 using UnityEngine.Splines;
 using Unity.Mathematics;
 
-// S22 실습(Spline Animate, 선분 위의 t 지점, De Casteljau 곡선)을 담은 씬을 만들어 주는 에디터 스크립트.
-// 메뉴: CG > S23 > Build S22 Practice Scene  (배치 모드: -executeMethod S23_BuildS22Practice.Build)
-public static class S23_BuildS22Practice
+// S22 실습(Spline Animate, 선분 위의 t 지점, De Casteljau 곡선)을 S23 씬에 추가해 주는 에디터 스크립트.
+// S23_BuildScene.Build()가 호출함 (S22 실습이 S23 과제에 포함되므로 한 씬에 합침)
+public static class S23_S22Parts
 {
-    const string PavilionPrefab = "Assets/ThirdParty/Pavilion/Prefabs/Pavilion.prefab";
-    const string GroundPrefab   = "Assets/ThirdParty/Pavilion/Prefabs/Plane_Ground.prefab";
-    const string ScenePath      = "Assets/S23/S23_S22Practice.unity";
-
-    [MenuItem("CG/S23/Build S22 Practice Scene")]
-    public static void Build()
+    // all: 파빌리온 전체 bounds, gb: 바닥판 bounds
+    public static void AddTo(Bounds all, Bounds gb)
     {
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
-
-        var ground = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(GroundPrefab));
-        Bounds gb = new Bounds(ground.transform.position, Vector3.one);
-        foreach (var r in ground.GetComponentsInChildren<Renderer>(true)) gb.Encapsulate(r.bounds);
-        Debug.Log("[S22] ground bounds " + gb + " / pavilion " );
-        var pavilion = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PavilionPrefab));
-        Bounds all = new Bounds(pavilion.transform.position, Vector3.one);
-        foreach (var r in pavilion.GetComponentsInChildren<Renderer>(true)) all.Encapsulate(r.bounds);
         Vector3 c = all.center;
         float baseY = all.min.y;
         float rad = Mathf.Max(all.extents.x, all.extents.z);
 
         // ── 실습 1: Spline을 따라 물체와 카메라 움직이기 ──────
         // 물체 경로: knot 6개, 높낮이가 있는 닫힌 고리 (파빌리온 둘레)
-        var moverPath = MakeLoop("Spline_Mover", c, rad + 2.0f, baseY + 1.0f, 1.2f, 6, 0f);
+        var moverPath = MakeLoop("Spline_Mover", c, rad + 2.0f, baseY + 2.2f, 0.8f, 6, 0f);
         var mover = GameObject.CreatePrimitive(PrimitiveType.Cube);
         mover.name = "Mover";
         mover.transform.localScale = Vector3.one * 0.6f;
@@ -38,11 +25,14 @@ public static class S23_BuildS22Practice
         AddAnimate(mover, moverPath, 20f, SplineAnimate.AlignmentMode.SplineElement);
 
         // 카메라 경로: 물체 경로보다 크고 높은 고리. 카메라는 늘 Mover를 바라봄
-        var shotPath = MakeLoop("Spline_Shot", c, rad + 7.0f, baseY + 4.0f, 1.5f, 6, 0.5f);
-        var cam = Camera.main;
-        cam.name = "ShotCamera";
-        AddAnimate(cam.gameObject, shotPath, 30f, SplineAnimate.AlignmentMode.None);
-        var look = cam.gameObject.AddComponent<S22_LookAtTarget>();
+        var shotPath = MakeLoop("Spline_Shot", c, rad + 7.0f, baseY + 5.0f, 1.5f, 6, 0.5f);
+        // Main Camera는 정지 화면(스크린샷)용으로 두고, 움직이는 ShotCamera를 따로 둠 (depth가 높아 Play 때 이 카메라가 보임)
+        // 정지 화면이 필요하면 ShotCamera를 비활성화
+        var camGo = new GameObject("ShotCamera");
+        var cam = camGo.AddComponent<Camera>();
+        cam.depth = 1;
+        AddAnimate(camGo, shotPath, 30f, SplineAnimate.AlignmentMode.None);
+        var look = camGo.AddComponent<S22_LookAtTarget>();
         look.target = mover.transform;
 
         // ── 실습 2: 선분 위의 t 지점 (S22_Line) ──────────────
@@ -71,9 +61,6 @@ public static class S23_BuildS22Practice
         curve.segments = 32;
         curve.t = 0.25f;
 
-        EditorSceneManager.SaveScene(scene, ScenePath);
-        AssetDatabase.SaveAssets();
-        Debug.Log("[S22] scene saved: " + ScenePath);
     }
 
     static GameObject Marker(string name, Vector3 pos, float size, bool cube = false)

@@ -24,6 +24,8 @@ public static class S23_BuildScene
 
         // ── 파빌리온 + 바닥 ──────────────────────────────
         var ground = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(GroundPrefab));
+        Bounds gb = new Bounds(ground.transform.position, Vector3.one);
+        foreach (var r in ground.GetComponentsInChildren<Renderer>(true)) gb.Encapsulate(r.bounds);
         var pavilion = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PavilionPrefab));
         pavilion.transform.position = Vector3.zero;
 
@@ -63,6 +65,9 @@ public static class S23_BuildScene
         BuildShaderDemo(new Vector3(rb.center.x, deckY, rb.min.z - 2.5f));
 
         foreach (var c in temp) Object.DestroyImmediate(c);
+
+        // ── S22 실습(Spline Animate, 선분 t 지점, S자 곡선)도 같은 씬에 추가 ──
+        S23_S22Parts.AddTo(all, gb);
 
         // ── 카메라 ───────────────────────────────────────
         var cam = Camera.main;
