@@ -101,16 +101,21 @@ public class Final_YardBench : MonoBehaviour
     {
         if (Vector3.Dot(Vector3.Cross(u, v), normal) < 0f) { Vector3 t = u; u = v; v = t; }
         Vector3 c = normal * distance;
-        Quad(center + rotation * (c - u - v), center + rotation * (c + u - v), center + rotation * (c + u + v), center + rotation * (c - u + v), rotation * normal);
+        // UV는 미터 단위, 나뭇결(텍스처의 세로 방향)이 면의 긴 변을 따라 흐르게 함
+        float lu = u.magnitude * 2f, lv = v.magnitude * 2f;
+        Vector2[] st = { new Vector2(0, 0), new Vector2(lu, 0), new Vector2(lu, lv), new Vector2(0, lv) };
+        for (int i = 0; i < 4; i++) if (lu >= lv) st[i] = new Vector2(st[i].y, st[i].x);
+        Quad(center + rotation * (c - u - v), center + rotation * (c + u - v), center + rotation * (c + u + v), center + rotation * (c - u + v), rotation * normal, st);
     }
 
     // 사각형 a-b-c-d (반시계 방향, 바깥에서 볼 때), normal 한 개
-    void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal)
+    void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal, Vector2[] uv = null)
     {
         int start = vertices.Count;
         vertices.Add(a); vertices.Add(b); vertices.Add(c); vertices.Add(d);
         for (int i = 0; i < 4; i++) normals.Add(normal);
-        uvs.Add(new Vector2(0, 0)); uvs.Add(new Vector2(1, 0)); uvs.Add(new Vector2(1, 1)); uvs.Add(new Vector2(0, 1));
+        if (uv == null) uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) };
+        uvs.AddRange(uv);
         triangles.Add(start); triangles.Add(start + 1); triangles.Add(start + 2);
         triangles.Add(start); triangles.Add(start + 2); triangles.Add(start + 3);
     }
@@ -129,8 +134,11 @@ public class Final_YardBench : MonoBehaviour
             Vector3 n = (d0 + d1).normalized;
             Vector3 p0 = from + d0 * rFrom, p1 = from + d1 * rFrom, p2 = to + d1 * rTo, p3 = to + d0 * rTo;
             // (p1 − p0) × (p3 − p0)가 바깥쪽을 향하도록 순서를 맞춤
-            if (Vector3.Dot(Vector3.Cross(p1 - p0, p3 - p0), n) < 0f) Quad(p0, p3, p2, p1, n);
-            else Quad(p0, p1, p2, p3, n);
+            float len = (to - from).magnitude, u0 = (float)i / logSides * 0.4f, u1 = (float)(i + 1) / logSides * 0.4f;
+            if (Vector3.Dot(Vector3.Cross(p1 - p0, p3 - p0), n) < 0f)
+                Quad(p0, p3, p2, p1, n, new[] { new Vector2(u0, 0), new Vector2(u0, len), new Vector2(u1, len), new Vector2(u1, 0) });
+            else
+                Quad(p0, p1, p2, p3, n, new[] { new Vector2(u0, 0), new Vector2(u1, 0), new Vector2(u1, len), new Vector2(u0, len) });
             // 위아래 뚜껑 (삼각형 부채꼴을 사각형 두 개처럼 나누지 않고, 중심을 이용한 삼각형)
             Cap(from, p0, p1, -axis);
             Cap(to, p3, p2, axis);
