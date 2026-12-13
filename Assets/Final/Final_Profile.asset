@@ -16,6 +16,7 @@ MonoBehaviour:
   - {fileID: 67791042215663490}
   - {fileID: 385896780748803944}
   - {fileID: 6961944126690941046}
+  - {fileID: 0}
 --- !u!114 &67791042215663490
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -109,7 +110,7 @@ MonoBehaviour:
   active: 1
   postExposure:
     m_OverrideState: 1
-    m_Value: 0.35
+    m_Value: 1.4
   contrast:
     m_OverrideState: 1
     m_Value: 12
