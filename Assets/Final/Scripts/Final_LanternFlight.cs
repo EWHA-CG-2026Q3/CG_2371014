@@ -16,6 +16,11 @@ public class Final_LanternFlight : Mid_LanternFlight
     [SerializeField, Range(0f, 1f)] float leanStrength = 0.45f;    // 진행 방향으로 기울어지는 정도 (0 = 안 기울임)
     [SerializeField] float wobble = 0.12f;                         // 바람에 살짝 흔들리는 폭 (m)
 
+    [Header("풍등마다 다르게")]
+    [SerializeField] float sizeMultiplier = 1f;                    // 이 풍등의 크기 배율
+    const float IgniteSpan = 0.14f;                                // 점화 구간을 길게: 땅에서 갑자기 생기지 않고 커지며 떠오름
+    const float IgniteLift = 0.05f;                                // 점화 동안 곡선을 따라 미리 올라가는 비율
+
     public override void ApplyAt(float time)
     {
         if (lanternMesh == null) lanternMesh = GetComponent<Mid_LanternMesh>();
@@ -34,18 +39,21 @@ public class Final_LanternFlight : Mid_LanternFlight
         Vector3 tangent = Vector3.up;
         float scale;
 
-        if (u < IgniteEnd)
+        if (u < IgniteSpan)
         {
-            // 점화: 출발점에서 불이 켜지며 커짐
-            position = p0;
-            scale = Mathf.SmoothStep(0f, 1f, u / IgniteEnd);
+            // 점화: 땅에서 불이 켜지며 서서히 커지고, 커지는 동안 곡선을 따라 조금 떠오름
+            float k = u / IgniteSpan;
+            float smooth = Mathf.SmoothStep(0f, 1f, k);
+            position = Bezier(p0, p1, p2, p3, IgniteLift * smooth);
+            tangent = BezierTangent(p0, p1, p2, p3, IgniteLift * smooth).normalized;
+            scale = smooth;
             becameStar = false;
         }
         else if (u < RiseEnd)
         {
-            // 상승: Bézier 곡선을 따라감. 처음엔 빠르고 위로 갈수록 느려지도록 s를 ease-out으로 줌
-            float k = (u - IgniteEnd) / (RiseEnd - IgniteEnd);
-            float s = 1f - (1f - k) * (1f - k);
+            // 상승: 점화가 끝난 자리(IgniteLift)에서 별까지 Bézier 곡선을 따라감. 위로 갈수록 느려지도록 ease-out
+            float k = (u - IgniteSpan) / (RiseEnd - IgniteSpan);
+            float s = IgniteLift + (1f - IgniteLift) * (1f - (1f - k) * (1f - k));
             position = Bezier(p0, p1, p2, p3, s);
             tangent = BezierTangent(p0, p1, p2, p3, s).normalized;
             // 바람에 살짝 흔들림: 출발과 도착에서는 0, 가운데에서 가장 큼
@@ -79,7 +87,7 @@ public class Final_LanternFlight : Mid_LanternFlight
             Mid_Matrix.RotateZ(rollZ),
             Mid_Matrix.RotateX(pitchX),
             Mid_Matrix.RotateY(spin),
-            Mid_Matrix.Scale(Vector3.one * scale));
+            Mid_Matrix.Scale(Vector3.one * (scale * sizeMultiplier)));
         CurrentScale = scale;
 
         Mesh mesh = lanternMesh.Mesh;
