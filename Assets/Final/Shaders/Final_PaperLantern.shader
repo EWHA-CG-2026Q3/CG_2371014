@@ -92,5 +92,36 @@ Shader "CG/Final_PaperLantern"
             }
             ENDHLSL
         }
+
+        // 깊이만 기록하는 Pass: 이게 없으면 풍등이 Depth 텍스처에 나타나지 않아서,
+        // 풍등 뒤쪽 바닥에 놓인 데칼이나 피사계 심도 같은 깊이를 읽는 효과가 풍등을 무시함
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex DepthVert
+            #pragma fragment DepthFrag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct DepthAttributes { float3 positionOS : POSITION; };
+            struct DepthVaryings { float4 positionCS : SV_POSITION; };
+
+            DepthVaryings DepthVert(DepthAttributes input)
+            {
+                DepthVaryings output;
+                output.positionCS = TransformObjectToHClip(input.positionOS);
+                return output;
+            }
+
+            half DepthFrag(DepthVaryings input) : SV_Target
+            {
+                return input.positionCS.z;
+            }
+            ENDHLSL
+        }
     }
 }
