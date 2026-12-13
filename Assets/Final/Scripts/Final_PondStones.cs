@@ -10,6 +10,7 @@ public class Final_PondStones : MonoBehaviour
     [SerializeField, Range(8, 60)] int count = 26;
     [SerializeField] float minSize = 0.14f, maxSize = 0.4f;
     [SerializeField] Vector2 skipAngle = new Vector2(115f, 165f);     // 이 각도 범위는 비워 둠 (석등 자리)
+    [SerializeField] Vector2 skipAngle2 = new Vector2(235f, 305f);    // 정자 쪽 앞면은 소원 문양 데칼이 닿으므로 비워 둠
     [SerializeField] int seed = 7;
 
     Mesh mesh;
@@ -28,6 +29,7 @@ public class Final_PondStones : MonoBehaviour
         {
             float angle = 360f * n / count + ((float)random.NextDouble() - 0.5f) * 8f;
             if (angle > skipAngle.x && angle < skipAngle.y) continue;
+            if (angle > skipAngle2.x && angle < skipAngle2.y) continue;
             float rad = angle * Mathf.Deg2Rad;
             float offset = 1f + (float)random.NextDouble() * 0.12f;
             Vector3 center = new Vector3(Mathf.Cos(rad) * pondRadii.x * offset, 0f, Mathf.Sin(rad) * pondRadii.y * offset);

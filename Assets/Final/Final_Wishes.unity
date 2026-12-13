@@ -5081,7 +5081,7 @@ Transform:
   m_GameObject: {fileID: 666108927}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: 0.3, z: 6.6}
+  m_LocalPosition: {x: 0, y: 0.3, z: 6.4}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5111,7 +5111,7 @@ MonoBehaviour:
     m_Bits: 1
   m_ScaleMode: 0
   m_Offset: {x: 0, y: 0, z: 0.5}
-  m_Size: {x: 4, y: 4, z: 1}
+  m_Size: {x: 3.6, y: 3.6, z: 1}
   m_FadeFactor: 1
   version: 1
   m_DecalLayerMask: 1
@@ -30482,6 +30482,7 @@ MonoBehaviour:
   minSize: 0.14
   maxSize: 0.4
   skipAngle: {x: 115, y: 165}
+  skipAngle2: {x: 235, y: 305}
   seed: 7
 --- !u!23 &1838718729
 MeshRenderer:
