@@ -108,8 +108,21 @@ public class Mid_Moon : MonoBehaviour
     // 달무리: 카메라를 향한 원판을 고리 세 겹으로 나눠, 바깥으로 갈수록 빠르게 어두워지게 함
     // 고리 k = 반지름 rings[k] ~ rings[k+1] 사이의 띠, 띠 하나를 segments개의 사각형(삼각형 2개)으로
     // 더하기 블렌딩이라 색이 0인 가장자리는 보이지 않음 → 경계 없이 번짐
-    static readonly float[] Rings = { 0f, 0.3f, 0.6f, 1f };
-    static readonly float[] RingBrightness = { 1f, 0.45f, 0.12f, 0f };
+    // 고리를 16겹으로 잘게 나누고 밝기를 (1 − r)^2.6로 줄여, 겹 사이 밝기 차이가 눈에 띄지 않게 함 (코멘트: 달무리가 2단계로 끊겨 보임)
+    const int RingCount = 16;
+    static readonly float[] Rings = MakeRings(false);
+    static readonly float[] RingBrightness = MakeRings(true);
+
+    static float[] MakeRings(bool brightness)
+    {
+        float[] values = new float[RingCount + 1];
+        for (int i = 0; i <= RingCount; i++)
+        {
+            float t = (float)i / RingCount;
+            values[i] = brightness ? Mathf.Pow(1f - t, 2.6f) : t;
+        }
+        return values;
+    }
 
     void OnRenderObject()
     {
