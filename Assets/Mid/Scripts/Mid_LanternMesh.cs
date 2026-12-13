@@ -24,6 +24,9 @@ public class Mid_LanternMesh : MonoBehaviour
     public Vector3[] BaseVertices { get; private set; }
     public Mesh Mesh { get; private set; }
     public float Height => height;
+    public int Sides => sides;
+    public float BottomRadius => bottomRadius;
+    public float TopRadius => topRadius;
     public float TotalHeight => height + capHeight;   // 바닥부터 뚜껑 꼭대기까지
 
     void Awake()

@@ -11,31 +11,31 @@ using UnityEngine;
 public class Mid_LanternFlight : MonoBehaviour
 {
     [Header("경로")]
-    [SerializeField] Vector3 startPoint = new Vector3(0f, 0.3f, 5f);   // 마당에서 출발하는 자리
-    [SerializeField] Mid_Constellation constellation;                    // 도착할 별자리
-    [SerializeField] int starIndex;                                      // 이 풍등이 맡은 별 번호
+    [SerializeField] protected Vector3 startPoint = new Vector3(0f, 0.3f, 5f);   // 마당에서 출발하는 자리
+    [SerializeField] protected Mid_Constellation constellation;                    // 도착할 별자리
+    [SerializeField] protected int starIndex;                                      // 이 풍등이 맡은 별 번호
 
     [Header("시간")]
-    [SerializeField] float period = 21f;   // 한살이 한 번의 길이 (초)
-    [SerializeField] float phase;          // 출발 시간 차 (초): 풍등마다 다르게
+    [SerializeField] protected float period = 21f;   // 한살이 한 번의 길이 (초)
+    [SerializeField] protected float phase;          // 출발 시간 차 (초): 풍등마다 다르게
 
     [Header("움직임")]
-    [SerializeField] float spinSpeed = 25f;     // 초당 y축 회전 각도
-    [SerializeField] float tiltAngle = 7f;      // 바람에 기우뚱하는 최대 각도
-    [SerializeField] float swayAmount = 0.6f;   // 올라가며 좌우로 흔들리는 폭
+    [SerializeField] protected float spinSpeed = 25f;     // 초당 y축 회전 각도
+    [SerializeField] protected float tiltAngle = 7f;      // 바람에 기우뚱하는 최대 각도
+    [SerializeField] protected float swayAmount = 0.6f;   // 올라가며 좌우로 흔들리는 폭
 
     // 구간 경계 (0~1 사이의 한살이 진행도 u)
-    const float IgniteEnd = 0.08f;   // 0.00–0.08: 점화 (작게 나타나 커짐)
-    const float RiseEnd = 0.85f;     // 0.08–0.85: 상승
+    protected const float IgniteEnd = 0.08f;   // 0.00–0.08: 점화 (작게 나타나 커짐)
+    protected const float RiseEnd = 0.85f;     // 0.08–0.85: 상승
                                      // 0.85–1.00: 별이 됨 (작아지며 사라짐)
 
-    Mid_LanternMesh lanternMesh;
-    bool becameStar;
+    protected Mid_LanternMesh lanternMesh;
+    protected bool becameStar;
 
     // 이번 프레임의 풍등 행렬: 자식인 불꽃(Mid_FlameFlicker)이 여기에 자기 행렬을 곱함
-    public float[,] CurrentMatrix { get; private set; } = Mid_Matrix.Identity();
+    public float[,] CurrentMatrix { get; protected set; } = Mid_Matrix.Identity();
     // 지금 풍등의 크기 배율 (0이면 보이지 않음)
-    public float CurrentScale { get; private set; }
+    public float CurrentScale { get; protected set; }
 
     void Awake()
     {
@@ -48,7 +48,8 @@ public class Mid_LanternFlight : MonoBehaviour
     }
 
     // 시각 time일 때의 풍등 모습을 계산해 메시에 적용
-    public void ApplyAt(float time)
+    // 기말에서 곡선 경로 풍등(Final_LanternFlight)이 이 함수를 바꿔 쓸 수 있도록 virtual
+    public virtual void ApplyAt(float time)
     {
         if (lanternMesh == null) lanternMesh = GetComponent<Mid_LanternMesh>();
         if (lanternMesh.BaseVertices == null) lanternMesh.Build();

@@ -63,6 +63,22 @@ public class Mid_HangingLantern : MonoBehaviour
         stringEnd = Mid_Matrix.MultiplyPoint(swing, new Vector3(0f, -stringLength, 0f));
     }
 
+    // 시각 time의 등 행렬: 테 같은 장식(Final_LanternRim)이 등과 같은 움직임을 따라가도록 바깥에 알려 줌
+    public float[,] MatrixAt(float time)
+    {
+        if (lanternMesh == null) lanternMesh = GetComponent<Mid_LanternMesh>();
+        float t = time * swingSpeed + phase;
+        float[,] swing = Mid_Matrix.Multiply(
+            Mid_Matrix.Translate(pivot),
+            Mid_Matrix.RotateZ(Mathf.Sin(t) * swingAngle),
+            Mid_Matrix.RotateX(Mathf.Sin(t * 0.73f + 1.3f) * swingAngle * 0.6f));
+        float drop = stringLength + lanternMesh.TotalHeight;
+        return Mid_Matrix.Multiply(
+            swing,
+            Mid_Matrix.Translate(new Vector3(0f, -drop, 0f)),
+            Mid_Matrix.RotateY((time + phase) * spinSpeed));
+    }
+
     void OnRenderObject()
     {
         if (glMaterial == null) return;
